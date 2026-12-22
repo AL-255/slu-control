@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="resources/app_icon.png" width="96" height="96" alt="SLUControl Icon" />
+</p>
+
 # Surface Laptop Ultra (N1X) Hardware Control Console for Windows
 
 Native **C++20 ARM64 Win32 + Direct2D/DirectWrite** hardware control center and CLI for the **Microsoft Surface Laptop Ultra (`2115`) + NVIDIA RTX Spark N1X**, interfacing directly with Microsoft's signed Windows Surface drivers (`SurfaceSerialHubDriver.sys`, `SurfacePowerMeterDriver.sys`, `SurfaceBatteryMiniport.sys`), Windows CPPC power management, `nvml.dll`, and Surface I2C-HID peripherals — with **no custom kernel driver** and **Secure Boot fully intact**.

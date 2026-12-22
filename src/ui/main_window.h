@@ -118,6 +118,8 @@ private:
     HardwareController& controller_;
     HWND hwnd_ = nullptr;
     HINSTANCE hinst_ = nullptr;
+    HICON icon_large_ = nullptr;
+    HICON icon_small_ = nullptr;
     UINT dpi_ = 96;
     bool tray_added_ = false;
     NOTIFYICONDATAW nid_{};

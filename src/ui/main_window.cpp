@@ -1,5 +1,6 @@
 #include "ui/main_window.h"
 #include "ui/theme.h"
+#include "resource.h"
 
 #include <commdlg.h>
 #include <dwmapi.h>
@@ -130,6 +131,14 @@ MainWindow::MainWindow(HardwareController& controller)
 MainWindow::~MainWindow() {
     RemoveTrayIcon();
     DiscardDeviceResources();
+    if (icon_large_) {
+        DestroyIcon(icon_large_);
+        icon_large_ = nullptr;
+    }
+    if (icon_small_) {
+        DestroyIcon(icon_small_);
+        icon_small_ = nullptr;
+    }
 }
 
 bool MainWindow::RelaunchElevated() {
@@ -147,6 +156,13 @@ bool MainWindow::Create(HINSTANCE hInstance, int nCmdShow) {
     hinst_ = hInstance;
     if (!CreateDeviceIndependentResources()) return false;
 
+    icon_large_ = static_cast<HICON>(LoadImageW(
+        hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
+        GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR));
+    icon_small_ = static_cast<HICON>(LoadImageW(
+        hInstance, MAKEINTRESOURCEW(IDI_APP_ICON), IMAGE_ICON,
+        GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), LR_DEFAULTCOLOR));
+
     const wchar_t* kClassName = L"SLUControlMainWindow";
     WNDCLASSEXW wc{};
     wc.cbSize        = sizeof(wc);
@@ -154,7 +170,8 @@ bool MainWindow::Create(HINSTANCE hInstance, int nCmdShow) {
     wc.lpfnWndProc   = MainWindow::WndProcStatic;
     wc.hInstance     = hInstance;
     wc.hCursor       = LoadCursorW(nullptr, IDC_ARROW);
-    wc.hIcon         = LoadIconW(nullptr, IDI_APPLICATION);
+    wc.hIcon         = icon_large_ ? icon_large_ : LoadIconW(nullptr, IDI_APPLICATION);
+    wc.hIconSm       = icon_small_ ? icon_small_ : wc.hIcon;
     wc.lpszClassName = kClassName;
     RegisterClassExW(&wc);
 
@@ -269,7 +286,7 @@ void MainWindow::AddTrayIcon() {
     nid_.uID    = 1;
     nid_.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
     nid_.uCallbackMessage = kMsgTrayIcon;
-    nid_.hIcon  = LoadIconW(nullptr, IDI_APPLICATION);
+    nid_.hIcon  = icon_small_ ? icon_small_ : LoadIconW(nullptr, IDI_APPLICATION);
     wcscpy_s(nid_.szTip, L"Surface Laptop Ultra Control Console");
     tray_added_ = (Shell_NotifyIconW(NIM_ADD, &nid_) != FALSE);
 }

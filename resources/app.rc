@@ -1,5 +1,7 @@
 #include <windows.h>
+#include "resource.h"
 
+IDI_APP_ICON ICON "app.ico"
 1 RT_MANIFEST "app.manifest"
 
 VS_VERSION_INFO VERSIONINFO

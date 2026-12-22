@@ -5,6 +5,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Statically link MSVC runtime so release binaries are standalone (no VC++ Redistributable required)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
 # Shared hardware & control core library
 add_library(slu_core STATIC
     src/core/config.cpp
@@ -59,6 +62,10 @@ add_executable(SLUControl WIN32
     resources/app.rc
 )
 
+target_include_directories(SLUControl PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/resources
+)
+
 target_link_libraries(SLUControl PRIVATE
     slu_core
     user32
@@ -78,6 +85,7 @@ endif()
 # 2. Native Console CLI tool (synchronous PowerShell/Terminal piping & scripting)
 add_executable(slu-ctl
     src/cli_main.cpp
+    resources/cli.rc
 )
 
 target_link_libraries(slu-ctl PRIVATE
